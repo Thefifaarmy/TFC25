@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>TFA Packs — v3.6</title>
+<meta name="theme-color" content="#0b0f13">
+<style>
+:root{
+  --ink:#e7eef9; --muted:#9fb0cc; --ring:#1c2740; --focus:#2a7cff; --accent:#ffd257;
+  --tile:#101826A6; --tileBorder:#2b395d; --navBg:#0a0e17;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:linear-gradient(#7fb4ff 0%, #b9d6ff 30%, #d6e5ff 40%, #a6d5ac 41%, #4a7b3f 100%);font-family:system-ui,-apple-system,Segoe UI,Inter,Roboto,Arial;color:var(--ink);}
+#app{min-height:100vh; display:flex; flex-direction:column}
+/* header */
+header{position:relative; padding:10px 14px 0; display:flex; align-items:center; justify-content:space-between}
+.logo{width:44px;height:44px;border-radius:12px;background:conic-gradient(from 200deg,#2a7cff,#7c4dff,#2a7cff);border:2px solid #3c4c77;box-shadow:0 10px 26px rgba(31,86,200,.35)}
+h1{margin:0;font-size:18px;text-shadow:0 2px 4px rgba(0,0,0,.35)}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ring);border-radius:12px;background:rgba(10,14,22,.55);font-variant-numeric:tabular-nums}
+.small{font-size:12px;color:var(--muted)}
+/* home */
+#home{flex:1; display:flex; flex-direction:column; gap:14px; padding:14px}
+.stadium{flex:1; border-radius:18px; padding:16px; background:
+    radial-gradient(1200px 400px at 50% 0%, rgba(255,255,255,.35), transparent 60%),
+    linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.35));
+  border:1px solid #2a3a60; backdrop-filter: blur(1px);
+  display:grid; grid-template-rows:auto 1fr auto; gap:12px;
+  box-shadow:0 30px 80px rgba(0,0,0,.35);
+}
+.tiles{display:grid; gap:14px; grid-template-columns:1fr}
+.tile{display:flex; align-items:center; justify-content:space-between; padding:16px;border:2px solid var(--tileBorder); border-radius:20px; background:var(--tile); box-shadow:0 12px 28px rgba(0,0,0,.35); cursor:pointer}
+.tile h2{margin:0; font-size:22px; letter-spacing:.6px; text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.tile .art{width:84px;height:54px;border-radius:12px;background:linear-gradient(135deg,#c859ff,#ff79b0); filter:saturate(1.1); box-shadow:0 10px 30px rgba(200,89,255,.45)}
+.tile.gold .art{background:linear-gradient(135deg,#ffc44d,#ff8a3d)}
+.tile.blue .art{background:linear-gradient(135deg,#4dc4ff,#2a7cff)}
+.row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+@media (min-width:700px){ .tiles{grid-template-columns:1fr 1fr} }
+/* screens */
+.screen{display:none; background:linear-gradient(180deg, rgba(6,10,18,.6), rgba(6,10,18,.9)); padding:14px; border-top:1px solid #203050}
+.screen.active{display:block}
+.section-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px}
+.section-title{font-size:18px; font-weight:800}
+.btn{background:#2a7cff;color:#041427;border:0;border-radius:14px;font-weight:800;padding:12px 14px;cursor:pointer;box-shadow:0 6px 18px rgba(42,124,255,.35)}
+.btn.secondary{background:#2f3d56;color:#d6e6ff}
+.badge{font-size:12px;color:#101621;background:#cfe1ff;padding:3px 6px;border-radius:8px;color:#0b1930;font-weight:800}
+/* packs grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cardpack{background:rgba(10,14,22,.6);border:1px solid var(--ring);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.cardpack h3{margin:0}
+/* bottom nav */
+nav.bottom{position:sticky; bottom:0; left:0; right:0; display:flex; justify-content:space-around; gap:4px; padding:10px 10px 14px; background:linear-gradient(180deg, transparent, rgba(0,0,0,.55)); backdrop-filter: blur(4px)}
+.navbtn{flex:1; text-align:center; color:#b9c7e6; font-size:11px; padding:8px; border-radius:12px; border:1px solid #1b2843; background:rgba(10,14,22,.6)}
+.navbtn.active{color:#e7f0ff; border-color:#2a7cff; box-shadow:0 6px 18px rgba(42,124,255,.25)}
+/* reveal + wheel */
+#reveal{position:fixed;inset:0;background:radial-gradient(1200px 700px at 50% -10%, #1b2c58, #0b0f13 60%);display:none;align-items:center;justify-content:center;z-index:50}
+#reveal.show{display:flex}
+#wheelWrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+#wheel{width:90vw;max-width:700px;height:140px;border:2px solid #2a3a60;border-radius:14px;background:rgba(10,14,22,.7);overflow:hidden;position:relative}
+#strip{position:absolute;left:0;top:0;height:100%;display:flex;gap:8px;align-items:center;padding:8px}
+.pointer{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:18px solid #ffd257;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+#resultCard{margin-top:8px}
+/* card layout */
+.gridcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(160deg,#141c2a,#0f1726);border:1px solid #263452;border-radius:14px;padding:10px;min-height:120px;box-shadow:0 16px 34px rgba(0,0,0,.35);overflow:hidden}
+.card.legend{border-color:#8f6b10}
+.card.epic{border-color:#6f2aa8}
+.card.rare{border-color:#2c6f2a}
+.left{display:flex;flex-direction:column;gap:4px}
+.ovr{font-size:22px;font-weight:900;background:#10192b;color:#d8e7ff;border:1px solid #2a406d;padding:2px 6px;border-radius:8px;align-self:flex-start}
+.name{font-weight:900}
+.meta{color:#a2b2cf;font-size:12px}
+.club{color:#9fb1d6;font-size:12px}
+.face{width:84px;height:84px;border-radius:12px;flex:0 0 auto;background:linear-gradient(135deg,#3a4a7a,#1d2342);display:flex;align-items:center;justify-content:center;font-weight:900;color:#cfe1ff;border:1px solid #2a406d}
+.sell{position:absolute;right:10px;bottom:10px}
+.kbd{background:#111b2d;border:1px solid #2a406d;border-radius:6px;padding:2px 6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="row">
+      <div class="logo"></div>
+      <div>
+        <h1>TFA Packs</h1>
+        <div class="small">Packs • Club • SBC</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="pill">🪙 <b id="coins">100,000</b></div>
+      <button class="pill" id="giftBtn">🎁 Daily 100k</button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <main id="home">
+    <div class="stadium">
+      <div class="tiles">
+        <button class="tile gold" data-go="packs"><h2>Packs</h2><div class="art"></div></button>
+        <button class="tile blue" data-go="sbc"><h2>SBC</h2><div class="art"></div></button>
+        <button class="tile" data-go="club"><h2>My Club</h2><div class="art"></div></button>
+        <button class="tile" data-go="info"><h2>Info</h2><div class="art"></div></button>
+      </div>
+      <div class="small">Tip: long-press a card in My Club to quick-sell. Press <span class="kbd">E</span> to skip spins.</div>
+    </div>
+  </main>
+
+  <!-- SCREENS -->
+  <section id="packs" class="screen">
+    <div class="section-header">
+      <div class="section-title">Packs</div>
+      <div class="row">
+        <label class="pill small">Cinematic <input id="cin" type="checkbox" checked></label>
+      </div>
+    </div>
+    <div class="grid" id="packGrid"></div>
+  </section>
+
+  <section id="club" class="screen">
+    <div class="section-header">
+      <div class="section-title">My Club</div>
+      <div class="row">
+        <select id="filter" class="pill">
+          <option value="all">All</option>
+          <option value="legend">Legend</option>
+          <option value="epic">Epic</option>
+          <option value="rare">Rare</option>
+          <option value="common">Common</option>
+        </select>
+        <button class="btn secondary" id="exportBtn">Export Save</button>
+        <button class="btn secondary" id="resetBtn">Reset</button>
+      </div>
+    </div>
+    <div class="gridcards" id="clubGrid"></div>
+  </section>
+
+  <section id="sbc" class="screen">
+    <div class="section-header">
+      <div class="section-title">SBC Challenges</div>
+      <div class="row"></div>
+    </div>
+    <div class="grid" id="sbcGrid"></div>
+  </section>
+
+  <section id="info" class="screen">
+    <div class="section-header"><div class="section-title">Info & Rosters</div></div>
+    <div class="grid">
+      <div class="cardpack">
+        <h3>About v3.6</h3>
+        <div class="small">12‑card packs (with rare/common splits), Wheel‑Spin reveal, simple SBCs (11× OVR gates), Daily 100k, Club‑first then Quick Sell.</div>
+      </div>
+      <div class="cardpack">
+        <h3>Import League Data</h3>
+        <div class="small">Paste JSON like: <code>[{"name":"Player","ovr":88,"pos":"ST","club":"Club","nation":"Country"}]</code></div>
+        <div class="row">
+          <select id="leagueSelect" class="pill"></select>
+          <button class="btn secondary" id="downloadTemplate">Template</button>
+          <button class="btn secondary" id="exportAllBtn">Export All</button>
+        </div>
+        <textarea id="leagueInput" rows="6" style="width:100%;border-radius:10px;border:1px solid var(--ring);background:rgba(10,14,22,.55);color:var(--ink);padding:8px"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="importLeagueBtn">Import to League</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom nav -->
+  <nav class="bottom">
+    <button class="navbtn active" data-go="home">Home</button>
+    <button class="navbtn" data-go="packs">Packs</button>
+    <button class="navbtn" data-go="club">Club</button>
+    <button class="navbtn" data-go="sbc">SBC</button>
+    <button class="navbtn" data-go="info">Info</button>
+  </nav>
+</div>
+
+<!-- Reveal / Wheel -->
+<div id="reveal">
+  <div id="wheelWrap">
+    <div class="pointer"></div>
+    <div id="wheel"><div id="strip"></div></div>
+    <div id="resultCard"></div>
+  </div>
+</div>
+
+<script>
+/* ====== State ====== */
+const SAVE_KEY = 'tfa_v36';
+const START_COINS = 100000;
+let state = { coins: START_COINS, club: [], lastGift:0, cinematic:true };
+try{ state = Object.assign(state, JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')); }catch{}
+byId('coins').textContent = Number(state.coins||0).toLocaleString();
+
+/* ====== Rarity buckets ====== */
+// Visual classes map to: legend (icon), epic (specials), rare (gold), common (silver/bronze)
+function rarityBucket(p){
+  if(p.tier==='icon') return 'legend';
+  if(p.tier==='hero' || p.tier==='special') return 'epic';
+  if(p.ovr>=76) return 'rare';
+  return 'common';
+}
+
+/* ====== Seeded Leagues (compact starters) ====== */
+const LEAGUES = {
+  "Premier League": [
+    {name:'Erling Haaland',ovr:91,pos:'ST',club:'Man City',nation:'Norway'},
+    {name:'Kevin De Bruyne',ovr:91,pos:'CM',club:'Man City',nation:'Belgium'},
+    {name:'Mohamed Salah',ovr:90,pos:'RW',club:'Liverpool',nation:'Egypt'},
+    {name:'Virgil van Dijk',ovr:90,pos:'CB',club:'Liverpool',nation:'Netherlands'},
+    {name:'Bukayo Saka',ovr:86,pos:'RW',club:'Arsenal',nation:'England'},
+    {name:'Declan Rice',ovr:86,pos:'CDM',club:'Arsenal',nation:'England'},
+    {name:'Son Heung-min',ovr:88,pos:'LW',club:'Spurs',nation:'Korea'},
+    {name:'Bruno Fernandes',ovr:86,pos:'CAM',club:'Man United',nation:'Portugal'},
+    {name:'Marcus Rashford',ovr:85,pos:'LW',club:'Man United',nation:'England'}
+  ],
+  "La Liga": [
+    {name:'Jude Bellingham',ovr:90,pos:'CAM',club:'Real Madrid',nation:'England'},
+    {name:'Vinícius Jr',ovr:89,pos:'LW',club:'Real Madrid',nation:'Brazil'},
+    {name:'Luka Modrić',ovr:88,pos:'CM',club:'Real Madrid',nation:'Croatia'},
+    {name:'Robert Lewandowski',ovr:90,pos:'ST',club:'Barcelona',nation:'Poland'},
+    {name:'Marc-André ter Stegen',ovr:89,pos:'GK',club:'Barcelona',nation:'Germany'}
+  ],
+  "Bundesliga": [
+    {name:'Jamal Musiala',ovr:87,pos:'CAM',club:'Bayern',nation:'Germany'},
+    {name:'Joshua Kimmich',ovr:88,pos:'CM',club:'Bayern',nation:'Germany'},
+    {name:'Harry Kane',ovr:90,pos:'ST',club:'Bayern',nation:'England'}
+  ],
+  "Serie A": [
+    {name:'Lautaro Martínez',ovr:88,pos:'ST',club:'Inter',nation:'Argentina'},
+    {name:'Mike Maignan',ovr:87,pos:'GK',club:'AC Milan',nation:'France'},
+    {name:'Khvicha Kvaratskhelia',ovr:86,pos:'LW',club:'Napoli',nation:'Georgia'},
+    {name:'Victor Osimhen',ovr:88,pos:'ST',club:'Napoli',nation:'Nigeria'}
+  ],
+  "Ligue 1": [
+    {name:'Kylian Mbappé',ovr:92,pos:'ST',club:'PSG',nation:'France'},
+    {name:'Gianluigi Donnarumma',ovr:88,pos:'GK',club:'PSG',nation:'Italy'}
+  ],
+  "Championship": [
+    {name:'Adam Armstrong',ovr:74,pos:'ST',club:'Southampton',nation:'England'},
+    {name:'Kyle Walker-Peters',ovr:78,pos:'RB',club:'Southampton',nation:'England'}
+  ],
+  "Saudi Pro League": [
+    {name:'Cristiano Ronaldo',ovr:88,pos:'ST',club:'Al Nassr',nation:'Portugal'},
+    {name:'Sadio Mané',ovr:86,pos:'LW',club:'Al Nassr',nation:'Senegal'},
+    {name:'Rúben Neves',ovr:84,pos:'CM',club:'Al Hilal',nation:'Portugal'},
+    {name:'Neymar Jr',ovr:91,pos:'LW',club:'Al Hilal',nation:'Brazil'}
+  ],
+  "MLS": [
+    {name:'Lionel Messi',ovr:90,pos:'RW',club:'Inter Miami',nation:'Argentina'},
+    {name:'Sergio Busquets',ovr:83,pos:'CDM',club:'Inter Miami',nation:'Spain'},
+    {name:'Luis Suárez',ovr:84,pos:'ST',club:'Inter Miami',nation:'Uruguay'}
+  ],
+  "Icons": [
+    {name:'Pelé',ovr:98,pos:'CF',club:'Icons',nation:'Brazil',tier:'icon'},
+    {name:'Diego Maradona',ovr:97,pos:'CAM',club:'Icons',nation:'Argentina',tier:'icon'},
+    {name:'Ronaldinho',ovr:94,pos:'LW',club:'Icons',nation:'Brazil',tier:'icon'},
+    {name:'Johan Cruyff',ovr:94,pos:'CF',club:'Icons',nation:'Netherlands',tier:'icon'},
+    {name:'Paolo Maldini',ovr:94,pos:'CB',club:'Icons',nation:'Italy',tier:'icon'},
+    {name:'Lev Yashin',ovr:95,pos:'GK',club:'Icons',nation:'Russia',tier:'icon'},
+    {name:'Zinedine Zidane',ovr:96,pos:'CAM',club:'Icons',nation:'France',tier:'icon'},
+    {name:'Thierry Henry',ovr:93,pos:'ST',club:'Icons',nation:'France',tier:'icon'}
+  ],
+  "Heroes": [
+    {name:'Yaya Touré',ovr:91,pos:'CM',club:'Heroes',nation:'Ivory Coast',tier:'hero'},
+    {name:'David Ginola',ovr:91,pos:'LW',club:'Heroes',nation:'France',tier:'hero'},
+    {name:'Mario Gomez',ovr:89,pos:'ST',club:'Heroes',nation:'Germany',tier:'hero'},
+    {name:'Joe Cole',ovr:88,pos:'RW',club:'Heroes',nation:'England',tier:'hero'}
+  ]
+};
+
+/* League select UI */
+const leagueSelect = ()=>{
+  const sel = byId('leagueSelect'); sel.innerHTML='';
+  Object.keys(LEAGUES).forEach(name=>{
+    const opt=document.createElement('option'); opt.value=name; opt.textContent=name; sel.appendChild(opt);
+  });
+}; leagueSelect();
+
+/* Import/Export */
+byId('downloadTemplate').onclick = ()=>{
+  const tmpl = JSON.stringify([{name:'Player',ovr:88,pos:'ST',club:'Club',nation:'Country'}], null, 2);
+  const blob = new Blob([tmpl], {type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='league_template.json'; a.click();
+};
+byId('exportAllBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(LEAGUES,null,2)], {type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='tfa_all_leagues.json'; a.click();
+};
+byId('importLeagueBtn').onclick = ()=>{
+  const league = byId('leagueSelect').value;
+  try{
+    const arr = JSON.parse(byId('leagueInput').value||'[]');
+    if(!Array.isArray(arr) || !arr.length) return toast('Paste valid JSON array');
+    LEAGUES[league] = arr.map(p=>({...p}));
+    leagueSelect();
+    toast(`Imported ${arr.length} players to ${league}`);
+  }catch{ toast('Invalid JSON'); }
+};
+
+/* Build main pool */
+function playersByTier(tier){
+  const out=[];
+  Object.entries(LEAGUES).forEach(([lg,list])=>{
+    list.forEach(p=>{
+      const t = p.tier || (lg==='Icons'?'icon':(lg==='Heroes'?'hero':null));
+      const obj = {...p, tier:t};
+      if(tier===null || t===tier) out.push(obj);
+    });
+  });
+  return out;
+}
+function allPlayers(){ return playersByTier(null); }
+
+/* ====== Packs config (balanced, 12-player standard) ====== */
+const PACKS = [
+  // 12-player packs (rare/common split)
+  {key:'bronze', title:'Bronze Pack (12)', price:400, minOVR:60, cards:12, composition:{rare:1, common:11}, source:'all'},
+  {key:'silver', title:'Silver Pack (12)', price:2500, minOVR:68, cards:12, composition:{rare:2, common:10}, source:'all'},
+  {key:'gold', title:'Gold Pack (12)', price:7500, minOVR:75, cards:12, composition:{rare:2, common:10}, source:'all'},
+  {key:'prem_gold', title:'Premium Gold (12)', price:15000, minOVR:76, cards:12, composition:{rare:3, common:9}, source:'all'},
+  {key:'mega', title:'Mega Pack (12)', price:35000, minOVR:78, cards:12, composition:{rare:4, common:8}, source:'all'},
+  {key:'rare_mega', title:'Rare Mega (12)', price:55000, minOVR:80, cards:12, composition:{rare:6, common:6}, source:'all'},
+  {key:'jumbo_rare', title:'Jumbo Rare (12)', price:100000, minOVR:82, cards:12, composition:{rare:8, common:4}, source:'all'},
+  // 3-player "big" packs
+  {key:'ultimate', title:'Ultimate Pack (3)', price:125000, minOVR:84, cards:3, composition:{rare:3, common:0}, source:'all'},
+  {key:'tots', title:'TOTS Pack (3)', price:250000, minOVR:86, cards:3, composition:{rare:3, common:0}, source:'special', bias:'special'},
+  {key:'toty', title:'TOTY Pack (3)', price:500000, minOVR:88, cards:3, composition:{rare:3, common:0}, source:'special', bias:'special'},
+  {key:'hero', title:'Hero Pack (3)', price:300000, minOVR:85, cards:3, composition:{rare:3, common:0}, source:'hero'},
+  {key:'icon', title:'Icon Pack (3)', price:750000, minOVR:88, cards:3, composition:{rare:3, common:0}, source:'icon'}
+];
+
+/* ====== Navigation ====== */
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.go)));
+function go(id){
+  document.querySelectorAll('.navbtn').forEach(n=>n.classList.toggle('active', n.dataset.go===id));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  byId('home').style.display = id==='home' ? 'block' : 'none';
+  if(id!=='home'){ byId(id).classList.add('active'); }
+  if(id==='packs') renderPacks();
+  if(id==='club') renderClub();
+  if(id==='sbc') renderSBCs();
+}
+byId('giftBtn').onclick = ()=>{
+  const now=Date.now(), cd=20*60*60*1000;
+  if(state.lastGift && now < state.lastGift + cd) return toast('Gift later…');
+  state.lastGift = now; state.coins += 100000; byId('coins').textContent = state.coins.toLocaleString(); save(); toast('+100,000 coins');
+};
+
+/* ====== Packs UI ====== */
+function renderPacks(){
+  const grid = byId('packGrid'); grid.innerHTML='';
+  PACKS.forEach(cfg=>{
+    const el = document.createElement('div');
+    el.className='cardpack';
+    el.innerHTML = `<h3>${cfg.title}</h3>
+      <div class="small">Min OVR ${cfg.minOVR} • ${cfg.cards} players (${cfg.composition.rare} rare)</div>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:6px">
+        <div class="pill">🪙 <b>${cfg.price.toLocaleString()}</b></div>
+        <button class="btn">Open</button>
+      </div>`;
+    el.querySelector('button').onclick = ()=>openPack(cfg);
+    grid.appendChild(el);
+  });
+}
+
+/* ====== Wheel-spin animation ====== */
+function openPack(cfg){
+  if(state.coins < cfg.price) return pulseCoins();
+  state.coins -= cfg.price; byId('coins').textContent = state.coins.toLocaleString(); save();
+
+  // Build candidate pools
+  let pool = [];
+  if(cfg.source==='icon') pool = playersByTier('icon');
+  else if(cfg.source==='hero') pool = playersByTier('hero');
+  else if(cfg.source==='special') pool = allPlayers().filter(p=>p.tier==='icon' || p.tier==='hero' || p.ovr>=88);
+  else pool = allPlayers();
+
+  pool = pool.filter(p=>p.ovr>=cfg.minOVR);
+
+  // Build contents
+  const cards = [];
+  const rareCount = cfg.composition.rare;
+  const commonCount = cfg.composition.common;
+
+  const rares = weightedPick(pool, rareCount, c=>rarityBucket(c)!=='common');
+  const commons = weightedPick(pool, commonCount, c=>rarityBucket(c)==='common' || c.ovr<cfg.minOVR+4);
+
+  cards.push(...rares, ...commons);
+
+  // Show wheel for each card (fast for commons if cinematic off)
+  if(!state.cinematic){
+    // No spin: add straight to club
+    cards.forEach(c=>addToClub(c));
+    toast(`${cfg.title} → ${cards.length} players added`);
+    save(); renderClub();
+    return;
+  }
+
+  // Spin sequentially: one wheel per card
+  const rev = byId('reveal'); const strip = byId('strip'); const res = byId('resultCard');
+  rev.classList.add('show');
+
+  let idx = 0;
+  function spinNext(){
+    if(idx>=cards.length){ rev.onclick=null; rev.classList.remove('show'); renderClub(); return; }
+    const prize = cards[idx++];
+    // Build a strip of 16 items incl. prize
+    const options = randomSample(pool,15).concat([prize]);
+    shuffle(options);
+
+    strip.innerHTML='';
+    options.forEach(p=> strip.appendChild(renderMiniCard(p)));
+    res.innerHTML='';
+
+    // animate left translate to stop with prize under pointer (center item)
+    const itemWidth = 150; // approx including gap
+    const centerIndex = Math.floor(options.length/2);
+    const prizeIndex = options.findIndex(p=>p===prize);
+    const offsetItems = prizeIndex - centerIndex;
+    const finalX = -(offsetItems * (itemWidth+8)) - 10;
+
+    strip.style.transition='none'; strip.style.transform='translateX(0px)';
+    requestAnimationFrame(()=>{
+      strip.style.transition='transform 1.3s cubic-bezier(.15,.8,.15,1)';
+      strip.style.transform=`translateX(${finalX}px)`;
+    });
+
+    // After animation ends
+    setTimeout(()=>{
+      res.appendChild(renderCard(prize,true));
+      addToClub(prize);
+      // Click to continue or press E to skip
+    }, 1350);
+
+    const closeHandler = (e)=>{ /* skip card */ spinNext(); };
+    rev.onclick = closeHandler;
+    const keyHandler = (e)=>{ if(e.key.toLowerCase()==='e'){ spinNext(); } };
+    document.onkeydown = keyHandler;
+  }
+
+  spinNext();
+}
+
+/* helpers for wheel */
+function renderMiniCard(p){
+  const el = document.createElement('div');
+  el.className='card '+rarityBucket(p);
+  el.style.minWidth='140px'; el.style.height='100px'; el.style.padding='8px';
+  el.innerHTML = `<div class="left">
+      <div class="ovr">${p.ovr}</div>
+      <div class="name" style="font-size:13px">${p.name}</div>
+      <div class="meta" style="font-size:11px">${p.pos} • ${p.nation}</div>
+    </div>
+    <div class="face" style="width:54px;height:54px">${initials(p.name)}</div>`;
+  return el;
+}
+
+function weightedPick(pool, count, predicate){
+  const chosen=[];
+  for(let i=0;i<count;i++){
+    const candidates = pool.filter(predicate);
+    if(!candidates.length) break;
+    const pick = candidates[Math.floor(Math.random()*candidates.length)];
+    chosen.push(pick);
+  }
+  return chosen;
+}
+
+/* ====== Club + Quick sell ====== */
+function addToClub(card){ state.club.push(card); save(); }
+function renderClub(){
+  const grid = byId('clubGrid'); grid.innerHTML='';
+  const f = byId('filter').value || 'all';
+  const list = state.club.slice().sort((a,b)=>b.ovr-a.ovr).filter(c=> f==='all' ? true : rarityBucket(c)===f);
+  list.forEach(c=>grid.appendChild(renderCard(c)));
+}
+byId('filter').addEventListener('change', renderClub);
+
+function renderCard(c, withSellBtn=false){
+  const el = document.createElement('div');
+  el.className = `card ${rarityBucket(c)}`;
+  el.innerHTML = `<div class="left">
+      <div class="ovr">${c.ovr}</div>
+      <div class="name">${c.name}</div>
+      <div class="meta">${c.pos} • ${c.nation}</div>
+      <div class="club">🏟 ${c.club}</div>
+    </div>
+    <div class="face">${initials(c.name)}</div>`;
+  if(withSellBtn){
+    const btn = document.createElement('button'); btn.className='btn secondary sell'; btn.textContent='Quick Sell';
+    btn.onclick = ()=>{ quickSell(c); el.remove(); };
+    el.appendChild(btn);
+  } else {
+    let t=null; el.addEventListener('touchstart',()=>{ t=setTimeout(()=>{ quickSell(c); el.remove(); },650); }, {passive:true});
+    ['touchend','touchcancel'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(t)));
+    el.oncontextmenu = e=>{ e.preventDefault(); quickSell(c); el.remove(); };
+  }
+  return el;
+}
+function quickSell(c){
+  const val = sellValue(c);
+  const i = state.club.indexOf(c);
+  if(i>=0) state.club.splice(i,1);
+  state.coins += val; byId('coins').textContent = state.coins.toLocaleString(); save();
+  toast(`Sold ${c.name} +${val.toLocaleString()}`);
+}
+function sellValue(c){
+  const base = Math.pow(c.ovr,1.55)*5;
+  const mult = (c.tier==='icon')? 20 : (c.tier==='hero')? 9 : (c.ovr>=90? 6 : (c.ovr>=84? 3 : 1));
+  return Math.floor(base*mult);
+}
+
+/* ====== SBCs (simple) ====== */
+const SBCS = [
+  {key:'ovr80x11', title:'11 × 80+ Rated', minOvr:80, count:11, reward:'prem_gold'},
+  {key:'ovr85x11', title:'11 × 85+ Rated', minOvr:85, count:11, reward:'jumbo_rare'},
+  {key:'ovr88x11', title:'11 × 88+ Rated', minOvr:88, count:11, reward:'icon'}
+];
+function renderSBCs(){
+  const grid = byId('sbcGrid'); grid.innerHTML='';
+  SBCS.forEach(def=>{
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `<div class="left">
+        <div class="name">${def.title}</div>
+        <div class="meta">${def.count} players • Reward: ${PACKS.find(p=>p.key===def.reward).title}</div>
+      </div>
+      <div class="face">${def.minOvr}+</div>`;
+    el.onclick = ()=>completeSBC(def);
+    grid.appendChild(el);
+  });
+}
+function completeSBC(def){
+  const cand = state.club.filter(c=>c.ovr>=def.minOvr).slice(0,def.count);
+  if(cand.length<def.count) return toast('Not enough players');
+  cand.forEach(c=>{ const i=state.club.indexOf(c); if(i>=0) state.club.splice(i,1); });
+  save(); renderClub(); toast('SBC complete! Opening reward...');
+  openPack(PACKS.find(p=>p.key===def.reward));
+}
+
+/* ====== Utilities ====== */
+function initials(name){ return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function byId(id){ return document.getElementById(id); }
+function save(){ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+function toast(msg){
+  const d=document.createElement('div'); d.className='pill'; d.style.position='fixed'; d.style.left='50%'; d.style.bottom='86px'; d.style.transform='translateX(-50%)'; d.textContent=msg; document.body.appendChild(d);
+  setTimeout(()=>{ d.style.transition='all .25s'; d.style.opacity='0'; d.style.transform='translateX(-50%) translateY(10px)'; },1200);
+  setTimeout(()=>d.remove(),1600);
+}
+function pulseCoins(){ const el=byId('coins'); el.style.transition='transform .1s'; el.style.transform='scale(1.15)'; setTimeout(()=>el.style.transform='none',120); }
+/* array helpers */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function randomSample(arr, n){ const copy=arr.slice(); shuffle(copy); return copy.slice(0,Math.min(n,copy.length)); }
+
+/* init */
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.go)));
+byId('cin').onchange = e=>{ state.cinematic = e.target.checked; save(); };
+byId('exportBtn').onclick = ()=>{ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='tfa_save.json'; a.click(); };
+byId('resetBtn').onclick = ()=>{ if(confirm('Reset club & coins?')){ state={coins:START_COINS,club:[],lastGift:0,cinematic:true}; save(); byId('coins').textContent=state.coins.toLocaleString(); renderClub(); toast('Reset done'); } };
+
+renderPacks();
+go('home');
+</script>
+</body>
+</html>
